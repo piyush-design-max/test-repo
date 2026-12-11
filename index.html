@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f6f2">
+  <title>Piyush’s Cookie Shop</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./game.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><span class="cookie-mark"></span></span>
+        <span>Piyush’s Cookie Shop</span>
+      </div>
+      <button class="reset-button" id="new-game" type="button">
+        <span aria-hidden="true">↻</span> New game
+      </button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="game-title">
+      <div class="hero-copy">
+        <h1 id="game-title">Your 30-day<br>cookie shop challenge</h1>
+        <p class="hero-description">Start with ₹100. Bake, price, and promote your cookies to grow your cash.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <span class="orbit orbit-outer"></span>
+        <span class="orbit orbit-inner"></span>
+        <span class="sparkle sparkle-large"></span>
+        <span class="sparkle sparkle-small"></span>
+        <img class="hero-cookies" src="./assets/cookies.webp" alt="" width="860" height="463">
+      </div>
+    </section>
+
+    <section class="overview" aria-label="Shop overview">
+      <div class="stat">
+        <span class="stat-icon stat-icon-day" aria-hidden="true"><span class="calendar-icon"></span></span>
+        <div class="stat-content">
+          <span class="stat-label">Shop day</span>
+          <div class="stat-value"><span id="current-day">01</span> <span class="stat-secondary">/ 30</span></div>
+          <progress id="day-progress" max="30" value="1" aria-label="Shop day"></progress>
+        </div>
+      </div>
+      <div class="stat">
+        <span class="stat-icon stat-icon-cash" aria-hidden="true">₹</span>
+        <div class="stat-content">
+          <span class="stat-label">Cash on hand</span>
+          <div class="stat-value" id="cash">₹100</div>
+        </div>
+      </div>
+      <div class="stat">
+        <span class="stat-icon stat-icon-profit" aria-hidden="true">↗</span>
+        <div class="stat-content">
+          <span class="stat-label">Total profit</span>
+          <div class="stat-value" id="total-profit">₹0</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="game-grid">
+      <section class="panel planner" aria-labelledby="plan-title">
+        <div class="panel-header">
+          <div>
+            <h2 id="plan-title" tabindex="-1">Plan your day</h2>
+            <p id="plan-description">Set up today’s batch before opening.</p>
+          </div>
+          <div class="traffic" id="traffic">
+            <span class="traffic-dot" aria-hidden="true"></span>
+            <span id="traffic-text">Steady traffic</span>
+          </div>
+        </div>
+
+        <form id="shop-form" novalidate>
+          <fieldset id="plan-fields" aria-label="Daily shop plan">
+            <div class="field-row">
+              <div>
+                <label for="quantity">Cookies to bake</label>
+                <p id="quantity-hint">₹4 in ingredients per cookie</p>
+              </div>
+              <div class="stepper">
+                <button type="button" data-field="quantity" data-delta="-1" aria-label="Bake one fewer cookie">−</button>
+                <input id="quantity" type="number" inputmode="numeric" min="0" step="1" value="12" required aria-describedby="quantity-hint">
+                <button type="button" data-field="quantity" data-delta="1" aria-label="Bake one more cookie">+</button>
+              </div>
+            </div>
+            <div class="field-row">
+              <div>
+                <label for="price">Price per cookie</label>
+                <p id="price-hint">Lower prices tend to draw more buyers</p>
+              </div>
+              <div class="stepper">
+                <button type="button" data-field="price" data-delta="-1" aria-label="Lower the price by one rupee">−</button>
+                <span class="stepper-value">
+                  <span aria-hidden="true">₹</span>
+                  <input id="price" type="number" inputmode="numeric" min="1" step="1" value="10" required aria-describedby="price-hint">
+                </span>
+                <button type="button" data-field="price" data-delta="1" aria-label="Raise the price by one rupee">+</button>
+              </div>
+            </div>
+            <div class="field-row">
+              <div>
+                <label for="advertising">Advertising budget</label>
+                <p id="advertising-hint">Spend more to reach more customers</p>
+              </div>
+              <div class="stepper">
+                <button type="button" data-field="advertising" data-delta="-5" aria-label="Decrease advertising by five rupees">−</button>
+                <span class="stepper-value">
+                  <span aria-hidden="true">₹</span>
+                  <input id="advertising" type="number" inputmode="numeric" min="0" step="1" value="10" required aria-describedby="advertising-hint">
+                </span>
+                <button type="button" data-field="advertising" data-delta="5" aria-label="Increase advertising by five rupees">+</button>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="cost-preview">
+            <span>Estimated expenses</span>
+            <output id="cost" for="quantity advertising">₹58</output>
+          </div>
+          <p class="budget-error" id="budget-error" role="status" hidden></p>
+          <button class="primary-button" id="main-action" type="submit" form="shop-form">
+            <span id="action-label">Open shop</span><span class="action-arrow" aria-hidden="true">→</span>
+          </button>
+        </form>
+      </section>
+
+      <section class="panel shop" id="shop-panel" aria-labelledby="shop-title">
+        <div class="panel-header">
+          <div>
+            <h2 id="shop-title" tabindex="-1">Cookie shop</h2>
+            <p id="sales-status" role="status">Ready to open.</p>
+          </div>
+          <button class="reset-button sound-button" id="toggle-sound" type="button" aria-label="Mute sounds">
+            <span class="speaker-icon" aria-hidden="true"></span><span id="sound-label">Mute</span>
+          </button>
+        </div>
+        <div class="sales-scene" id="sales-scene" aria-hidden="true">
+          <div class="shop-front">
+            <div class="shop-sign">COOKIES</div>
+            <div class="shop-awning"></div>
+            <div class="shop-window">
+              <span class="cookie-mark"></span>
+              <span class="cookie-mark"></span>
+              <span class="cookie-mark"></span>
+            </div>
+            <div class="shop-door"></div>
+          </div>
+          <div class="customer-line" id="customer-line"></div>
+        </div>
+        <dl class="sales-counters" aria-live="polite" aria-atomic="true">
+          <div class="sales-counter">
+            <dt>Cookies left</dt>
+            <dd id="cookies-left">—</dd>
+          </div>
+          <div class="sales-counter">
+            <dt>Money earned</dt>
+            <dd id="money-earned">—</dd>
+          </div>
+        </dl>
+        <button class="reset-button show-results" id="show-results" type="button" hidden>
+          Show results <span aria-hidden="true">→</span>
+        </button>
+      </section>
+
+      <section class="panel results" id="results-panel" aria-labelledby="results-title">
+        <div class="panel-header">
+          <h2 id="results-title" tabindex="-1">Daily results</h2>
+          <span class="receipt-day" id="receipt-day" hidden></span>
+        </div>
+
+        <div class="receipt" id="receipt" data-empty="true" aria-live="polite" aria-atomic="true">
+          <dl>
+            <div class="receipt-row">
+              <dt>Cookies sold</dt><dd id="sold">—</dd>
+            </div>
+            <div class="receipt-row">
+              <dt>Revenue</dt><dd id="revenue">—</dd>
+            </div>
+            <div class="receipt-row">
+              <dt>Expenses</dt><dd id="expenses">—</dd>
+            </div>
+            <div class="receipt-row profit-row">
+              <dt>Daily profit</dt><dd id="profit">—</dd>
+            </div>
+            <div class="receipt-row balance-row">
+              <dt>Remaining cash</dt><dd id="balance">—</dd>
+            </div>
+          </dl>
+        </div>
+        <div class="result-note">
+          <span class="notice-icon" aria-hidden="true">i</span>
+          <p id="result-note">Open the shop to see your first day’s results.</p>
+        </div>
+      </section>
+    </div>
+
+    <footer class="site-footer">
+      <span>Unsold cookies are cleared at closing.</span>
+      <span id="save-status">Progress saves in this browser.</span>
+    </footer>
+  </main>
+
+  <template id="customer-template">
+    <div class="customer">
+      <span class="customer-purchase"><span class="cookie-mark"></span><span class="purchase-count"></span></span>
+      <span class="customer-person">
+        <span class="customer-head"></span>
+        <span class="customer-shirt"></span>
+        <span class="customer-shoes"></span>
+      </span>
+    </div>
+  </template>
+
+  <dialog id="reset-dialog" aria-labelledby="reset-title">
+    <form method="dialog">
+      <h2 id="reset-title">Start a new game?</h2>
+      <p>Your current shop will reset to Day 1 with ₹100.</p>
+      <div class="dialog-actions">
+        <button class="reset-button" value="cancel" autofocus>Keep playing</button>
+        <button class="primary-button" value="reset">Start over</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
